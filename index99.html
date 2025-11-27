@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ULTRAGON SECURE</title>
+    <style>
+        /* --- TEMA ULTRAGON (DARK & GOLD) --- */
+        :root {
+            --bg: #000000;
+            --surface: #121212;
+            --card-bg: #1e1e1e;
+            --accent: #FFD700;
+            --text: #ffffff;
+        }
+
+        /* --- FITUR KEAMANAN UI (ANTI COPY & DRAG) --- */
+        * {
+            -webkit-tap-highlight-color: transparent; /* Hilangkan biru saat klik */
+            box-sizing: border-box;
+            
+            /* Matikan seleksi teks */
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            
+            /* Matikan drag gambar */
+            -webkit-user-drag: none;
+        }
+
+        body {
+            margin: 0; background-color: var(--bg); color: var(--text);
+            font-family: 'Segoe UI', Tahoma, sans-serif; display: flex; flex-direction: column;
+            height: 100vh; overflow: hidden;
+            
+            /* Matikan menu klik kanan/tahan lama */
+            -webkit-touch-callout: none;
+        }
+
+        /* HEADER */
+        header {
+            background: #050505; padding: 12px 20px; border-bottom: 2px solid var(--accent);
+            display: flex; align-items: center; gap: 15px; z-index: 50;
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.1);
+        }
+        .logo-img { height: 40px; width: auto; object-fit: contain; pointer-events: none; }
+        .app-name { 
+            font-size: 1.4rem; font-weight: 900; color: var(--accent); 
+            letter-spacing: 2px; text-transform: uppercase; 
+        }
+
+        /* TABS */
+        .tabs { display: flex; background: #0a0a0a; border-bottom: 1px solid #333; }
+        .tab {
+            flex: 1; padding: 15px; text-align: center; color: #666;
+            font-weight: bold; border-bottom: 3px solid transparent; cursor: pointer;
+            transition: 0.3s; font-size: 0.9rem;
+        }
+        .tab.active { 
+            color: var(--accent); border-bottom: 3px solid var(--accent); 
+            background: linear-gradient(to top, rgba(255, 215, 0, 0.1), transparent);
+        }
+
+        /* CONTENT */
+        .content { flex: 1; overflow-y: auto; display: none; padding: 15px; }
+        .content.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .content::-webkit-scrollbar { width: 5px; }
+        .content::-webkit-scrollbar-thumb { background: #333; border-radius: 5px; }
+
+        /* TITLES */
+        .cat-title {
+            font-size: 0.9rem; color: var(--accent); margin: 25px 0 15px 0;
+            font-weight: 800; border-left: 4px solid var(--accent);
+            padding-left: 10px; text-transform: uppercase; letter-spacing: 1px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .clear-btn {
+            font-size: 0.6rem; background: #333; color: white; border: none;
+            padding: 4px 10px; border-radius: 4px; cursor: pointer;
+        }
+
+        /* GRIDS */
+        .grid-server { display: grid; grid-template-columns: 1fr; gap: 15px; }
+        .grid-game { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); 
+            gap: 12px; 
+        }
+
+        /* CARDS */
+        .svr-card {
+            background: var(--card-bg); padding: 12px; border-radius: 10px;
+            display: flex; align-items: center; gap: 15px; cursor: pointer;
+            border: 1px solid #333; transition: 0.2s;
+        }
+        .svr-card:active { transform: scale(0.98); background: #252525; }
+        .svr-img { 
+            width: 50px; height: 50px; object-fit: contain; 
+            background: #fff; border-radius: 8px; padding: 5px; pointer-events: none;
+        }
+        .svr-info h3 { margin: 0; font-size: 1rem; color: white; }
+        .svr-info p { margin: 2px 0 0 0; font-size: 0.75rem; color: #888; }
+        
+        .gm-card {
+            background: var(--card-bg); border-radius: 12px; overflow: hidden;
+            cursor: pointer; position: relative; transition: transform 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .gm-card:active { transform: scale(0.95); }
+        .gm-img {
+            width: 100%; aspect-ratio: 1/1; object-fit: cover; 
+            background: #222; display: block; pointer-events: none;
+        }
+        .gm-title {
+            font-size: 0.7rem; padding: 8px 4px; text-align: center;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            background: rgba(10, 10, 10, 0.95); font-weight: 600; color: #ddd;
+        }
+        
+        .tag {
+            position: absolute; top: 5px; right: 5px; 
+            padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 0.6rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.5); pointer-events: none;
+        }
+        .tag.hd { background: #FFD700; color: black; }
+        .tag.new { background: #ff0055; color: white; }
+        .tag.multi { background: #00d2ff; color: black; }
+
+        /* VIEWER */
+        #viewer {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: black; z-index: 100; display: none; flex-direction: column;
+        }
+        .toolbar {
+            height: 50px; background: #000; border-bottom: 1px solid var(--accent);
+            display: flex; align-items: center; padding: 0 15px; justify-content: space-between;
+        }
+        .btn-back {
+            background: var(--accent); color: #000; border: none; padding: 6px 16px;
+            font-weight: bold; border-radius: 20px; cursor: pointer; font-size: 0.9rem;
+        }
+        iframe { flex: 1; border: none; width: 100%; }
+
+    </style>
+</head>
+<body oncontextmenu="return false">
+
+    <header>
+        <img src="logoug1.png" alt="UG" class="logo-img">
+        <div class="app-name">ULTRAGON</div>
+    </header>
+
+    <div class="tabs">
+        <div id="tab-btn-servers" class="tab active" onclick="nav('servers')">SERVER</div>
+        <div id="tab-btn-games" class="tab" onclick="nav('games')">GAME</div>
+    </div>
+
+    <div id="servers" class="content active">
+        <div class="cat-title">Server Utama</div>
+        <div class="grid-server">
+            <div class="svr-card" onclick="openServer('https://poki.com')">
+                <img src="server_poki.png" class="svr-img" alt="Poki">
+                <div class="svr-info"><h3>Poki Games</h3><p>Server Global #1</p></div>
+            </div>
+            <div class="svr-card" onclick="openServer('https://id.y8.com')">
+                <img src="server_y8.png" class="svr-img" alt="Y8">
+                <div class="svr-info"><h3>Y8 Games</h3><p>Game Klasik & Flash</p></div>
+            </div>
+            <div class="svr-card" onclick="openServer('https://www.crazygames.co.id')">
+                <img src="server_crazy.png" class="svr-img" alt="Crazy">
+                <div class="svr-info"><h3>CrazyGames</h3><p>Spesialis .IO & 3D</p></div>
+            </div>
+            <div class="svr-card" onclick="openServer('https://www.games.co.id')">
+                <img src="server_gci.png" class="svr-img" alt="GCI">
+                <div class="svr-info"><h3>Games.co.id</h3><p>Server Indonesia</p></div>
+            </div>
+            <div class="svr-card" onclick="openServer('https://gamedistribution.com')">
+                <img src="server_gd.png" class="svr-img" alt="GD">
+                <div class="svr-info"><h3>Game Dist</h3><p>Arsip Lengkap</p></div>
+            </div>
+            <div class="svr-card" onclick="openServer('https://itch.io/games/html5')">
+                <img src="server_itch.png" class="svr-img" alt="Itch">
+                <div class="svr-info"><h3>Itch.io</h3><p>Indie & Unik</p></div>
+            </div>
+        </div>
+        
+        <div class="cat-title">Kategori Cepat</div>
+        <div class="grid-server" style="grid-template-columns: 1fr 1fr;">
+            <div class="svr-card" onclick="openServer('https://poki.com/en/racing')">🏎️ Racing</div>
+            <div class="svr-card" onclick="openServer('https://poki.com/en/io')">⚔️ .IO War</div>
+            <div class="svr-card" onclick="openServer('https://www.crazygames.com/t/minecraft')">🧱 Minecraft</div>
+            <div class="svr-card" onclick="openServer('https://id.y8.com/tags/horror')">👻 Horror</div>
+            <div class="svr-card" onclick="openServer('https://poki.com/en/2-player')">👥 2 Player</div>
+            <div class="svr-card" onclick="openServer('https://poki.com/en/shooting')">🔫 Shooting</div>
+        </div>
+    </div>
+
+    <div id="games" class="content">
+
+        <div id="history-section" style="display:none;">
+            <div class="cat-title">
+                <span>🕒 Terakhir Dimainkan</span>
+                <button class="clear-btn" onclick="clearHistory()">HAPUS</button>
+            </div>
+            <div class="grid-game" id="history-grid"></div>
+        </div>
+
+        <div class="cat-title">🔥 LEGENDS (Wajib Main)</div>
+        <div class="grid-game">
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/subway-surfers')">
+                <span class="tag hd">HD</span>
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/b79df79b76d54d1d9111c14c55979f45.png" class="gm-img">
+                <div class="gm-title">Subway Surfers</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/temple-run-2')">
+                <span class="tag hd">HD</span>
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/96c5b0583b27b878347f3b89b4f23bbf.png" class="gm-img">
+                <div class="gm-title">Temple Run 2</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/murder')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/b25027581534b3f3b90558b209d6f03d.png" class="gm-img">
+                <div class="gm-title">Murder</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/vectaria-io')">
+                <span class="tag multi">MC</span>
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/c0205252cf19760779d71c1b3f9b8707.png" class="gm-img">
+                <div class="gm-title">Vectaria (MC)</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/stickman-hook')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/e445b23b3756df8a9a2a688b776fc932.png" class="gm-img">
+                <div class="gm-title">Stickman Hook</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/jetpack-joyride')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/3688151523d463878b66786a34e0689b.png" class="gm-img">
+                <div class="gm-title">Jetpack Joyride</div>
+            </div>
+             <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/crossy-road')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/c30b20cb3a0df4d10229342790757c2e.png" class="gm-img">
+                <div class="gm-title">Crossy Road</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/blumgi-ball')">
+                <span class="tag new">NEW</span>
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/c3629392c6c03932a3924df5176c4e0b.png" class="gm-img">
+                <div class="gm-title">Blumgi Ball</div>
+            </div>
+        </div>
+
+        <div class="cat-title">🏎️ Racing & Cars (3D/HD)</div>
+        <div class="grid-game">
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/moto-x3m')">
+                <span class="tag hd">HD</span>
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/ef9e3427ca9b19dfa996726154b50035.png" class="gm-img">
+                <div class="gm-title">Moto X3M</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/drive-mad')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/727a85e687834bc6286df04473854eb1.png" class="gm-img">
+                <div class="gm-title">Drive Mad</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/crazy-cars')">
+                <span class="tag hd">3D</span>
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/8e434313f8c51658b76df479b1834927.png" class="gm-img">
+                <div class="gm-title">Crazy Cars</div>
+            </div>
+             <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/smash-karts')">
+                <span class="tag multi">MP</span>
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/d5681122-cc4b-4d43-98cc-4d3f5e554d60.png" class="gm-img">
+                <div class="gm-title">Smash Karts</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/top-speed-3d')">
+                <span class="tag hd">3D</span>
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/5e84849a623190df6231d8e132714264.png" class="gm-img">
+                <div class="gm-title">Top Speed 3D</div>
+            </div>
+             <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/city-rider')">
+                <span class="tag hd">3D</span>
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/5221b222956f4d71598460d00ae29955.png" class="gm-img">
+                <div class="gm-title">City Rider</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/tiny-fishing')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/e2557604323e20df35131f4e5f724391.png" class="gm-img">
+                <div class="gm-title">Tiny Fishing</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/moto-x3m-pool-party')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/58c3506148383a8e31a98097b69280df.png" class="gm-img">
+                <div class="gm-title">Moto X3M Pool</div>
+            </div>
+             <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/moto-x3m-winter')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/e72288122c676c8df37411202ce24593.png" class="gm-img">
+                <div class="gm-title">Moto X3M Winter</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/stock-car-hero')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/f44a3074092497645391d4e41df2a51f.png" class="gm-img">
+                <div class="gm-title">Stock Car</div>
+            </div>
+        </div>
+
+        <div class="cat-title">🔫 Action & FPS (3D)</div>
+        <div class="grid-game">
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/combat-online')">
+                <span class="tag hd">3D</span>
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/d5681122-cc4b-4d43-98cc-4d3f5e554d60.png" class="gm-img">
+                <div class="gm-title">Combat Online</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/venge-io')">
+                <span class="tag hd">3D</span>
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/86c624d732899d45869480d15e21544a.png" class="gm-img">
+                <div class="gm-title">Venge.io</div>
+            </div>
+             <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/blockpost')">
+                <span class="tag hd">3D</span>
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/7f08c3397f3747f3000b0e3532f14660.png" class="gm-img">
+                <div class="gm-title">Blockpost</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/narrow-one')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/a87a270a64d1217740e5357db5f55365.png" class="gm-img">
+                <div class="gm-title">Narrow One</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/stick-merge')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/876c49c2596884610123537877ae84a9.png" class="gm-img">
+                <div class="gm-title">Stick Merge</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/raft-wars-multiplayer')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/5e84849a623190df6231d8e132714264.png" class="gm-img">
+                <div class="gm-title">Raft Wars</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/rodeo-stampede')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/c24151d32a927a4d46772714a66a3d93.png" class="gm-img">
+                <div class="gm-title">Rodeo Stampede</div>
+            </div>
+             <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/ninja-mouse')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/238b79b29e71e707e77a1662c66d929b.png" class="gm-img">
+                <div class="gm-title">Ninja Mouse</div>
+            </div>
+        </div>
+
+        <div class="cat-title">⚔️ Mabar / .IO</div>
+        <div class="grid-game">
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/worms-zone-io')">
+                <span class="tag multi">.IO</span>
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/57663d2346c1076b1da1d03429e71881.png" class="gm-img">
+                <div class="gm-title">Worms Zone</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/paper-io-2')">
+                <span class="tag multi">.IO</span>
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/d2708e8aa31df3fe7b211bca36405d6d.png" class="gm-img">
+                <div class="gm-title">Paper.io 2</div>
+            </div>
+             <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/snake-is-mlg')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/60d09c6a73c1d1a63b0a726ae2702758.png" class="gm-img">
+                <div class="gm-title">Snake.is</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/hole-io')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/60d09c6a73c1d1a63b0a726ae2702758.png" class="gm-img">
+                <div class="gm-title">Hole.io</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/ludo-hero')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/f44a3074092497645391d4e41df2a51f.png" class="gm-img">
+                <div class="gm-title">Ludo Hero</div>
+            </div>
+             <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/fish-eat-fish')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/c24151d32a927a4d46772714a66a3d93.png" class="gm-img">
+                <div class="gm-title">Fish Eat Fish</div>
+            </div>
+        </div>
+
+        <div class="cat-title">⚽ Sports & Fun</div>
+        <div class="grid-game">
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/football-legends')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/60d09c6a73c1d1a63b0a726ae2702758.png" class="gm-img">
+                <div class="gm-title">Football Legends</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/basketball-stars')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/c24151d32a927a4d46772714a66a3d93.png" class="gm-img">
+                <div class="gm-title">Basketball Stars</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/8-ball-pool-classic')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/149887752187f54133405c1d6835158a.png" class="gm-img">
+                <div class="gm-title">8 Ball Pool</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/retro-bowl')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/5e84849a623190df6231d8e132714264.png" class="gm-img">
+                <div class="gm-title">Retro Bowl</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/golf-champions')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/c483d3d75c3a386221f92a37c041935c.png" class="gm-img">
+                <div class="gm-title">Golf Champions</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/athletics-hero')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/f44a3074092497645391d4e41df2a51f.png" class="gm-img">
+                <div class="gm-title">Athletics Hero</div>
+            </div>
+        </div>
+
+        <div class="cat-title">🧠 Otak & Puzzle</div>
+        <div class="grid-game">
+            <div class="gm-card" onclick="play(this, 'https://play2048.co/')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/a59074744cb442007e6005d5e2e8df3c.png" class="gm-img">
+                <div class="gm-title">2048</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/brain-test-tricky-puzzles')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/12f2c90c76b50e39c512356570659141.png" class="gm-img">
+                <div class="gm-title">Brain Test</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/10x10')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/0296996d5a108a708170b021d746d88c.png" class="gm-img">
+                <div class="gm-title">10x10 Tetris</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/monkey-mart')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/071d07c08272506e76865d6487e41235.png" class="gm-img">
+                <div class="gm-title">Monkey Mart</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/we-become-what-we-behold')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/12f2c90c76b50e39c512356570659141.png" class="gm-img">
+                <div class="gm-title">News Sim</div>
+            </div>
+            <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/who-is')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/876c49c2596884610123537877ae84a9.png" class="gm-img">
+                <div class="gm-title">Who Is?</div>
+            </div>
+             <div class="gm-card" onclick="play(this, 'https://poki.com/en/g/word-city-crossed')">
+                <img loading="lazy" src="https://img.poki.com/cdn-cgi/image/quality=78,width=314,height=314,fit=cover,f=auto/5e84849a623190df6231d8e132714264.png" class="gm-img">
+                <div class="gm-title">Word City</div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="viewer">
+        <div class="toolbar">
+            <button class="btn-back" onclick="closeGame()">⬅ KEMBALI</button>
+            <span style="color:#FFD700; font-weight:900; letter-spacing:1px;">ULTRAGON</span>
+        </div>
+        <iframe id="gameFrame" src=""></iframe>
+    </div>
+
+    <script>
+        // --- LOGIKA UTAMA ---
+
+        // 1. Cek Tab & History saat aplikasi dibuka
+        window.onload = function() {
+            const lastTab = localStorage.getItem('lastTab');
+            if (lastTab) nav(lastTab);
+            renderHistory();
+            
+            // Matikan drag gambar secara paksa via JS (Double Protection)
+            document.querySelectorAll('img').forEach(img => {
+                img.ondragstart = function() { return false; };
+            });
+        };
+
+        // 2. Fungsi Navigasi Tab
+        function nav(id) {
+            document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            
+            document.getElementById(id).classList.add('active');
+            
+            if(id === 'servers') document.getElementById('tab-btn-servers').classList.add('active');
+            if(id === 'games') document.getElementById('tab-btn-games').classList.add('active');
+
+            localStorage.setItem('lastTab', id);
+        }
+
+        // 3. Fungsi Buka Server
+        function openServer(url) {
+            const viewer = document.getElementById('viewer');
+            const frame = document.getElementById('gameFrame');
+            frame.src = url;
+            viewer.style.display = 'flex';
+        }
+
+        // 4. Fungsi Buka Game (+History)
+        function play(element, url) {
+            const viewer = document.getElementById('viewer');
+            const frame = document.getElementById('gameFrame');
+            
+            const img = element.querySelector('img').src;
+            const title = element.querySelector('.gm-title').innerText;
+
+            saveToHistory(title, url, img);
+
+            frame.src = url;
+            viewer.style.display = 'flex';
+        }
+
+        // 5. Logic History
+        function saveToHistory(title, url, img) {
+            let history = JSON.parse(localStorage.getItem('gameHistory')) || [];
+            history = history.filter(game => game.title !== title);
+            history.unshift({ title, url, img });
+            if (history.length > 5) history.pop();
+            localStorage.setItem('gameHistory', JSON.stringify(history));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const history = JSON.parse(localStorage.getItem('gameHistory')) || [];
+            const container = document.getElementById('history-grid');
+            const section = document.getElementById('history-section');
+
+            if (history.length === 0) {
+                section.style.display = 'none';
+                return;
+            }
+
+            section.style.display = 'block';
+            container.innerHTML = '';
+
+            history.forEach(game => {
+                const card = document.createElement('div');
+                card.className = 'gm-card';
+                card.onclick = function() { play(this, game.url); };
+                
+                card.innerHTML = `
+                    <span class="tag new">H</span>
+                    <img src="${game.img}" class="gm-img">
+                    <div class="gm-title">${game.title}</div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function clearHistory() {
+            localStorage.removeItem('gameHistory');
+            renderHistory();
+        }
+
+        function closeGame() {
+            const viewer = document.getElementById('viewer');
+            const frame = document.getElementById('gameFrame');
+            viewer.style.display = 'none';
+            frame.src = '';
+        }
+    </script>
+</body>
+</html>

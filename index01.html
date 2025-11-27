@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ULTRAGON - Loading</title>
+    <style>
+        /* 1. Import Font Modern dari Google Fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&display=swap');
+
+        /* 2. Style untuk Seluruh Halaman */
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #1a1a2e; /* Latar Belakang Gelap Khas Game */
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+        }
+
+        /* 3. Style untuk Gambar Logo */
+        .game-logo {
+            width: 200px; /* Sesuaikan ukuran gambar sesuai keinginan */
+            height: auto;
+            margin-bottom: 20px; /* Jarak antara gambar dan judul */
+            border-radius: 20px; /* Membuat sudut tumpul */
+            border: 3px solid #ffffff; /* Border putih */
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.8), 0 0 25px rgba(255, 255, 255, 0.6); /* Efek bercahaya putih */
+            animation: pulse 2s infinite alternate; /* Efek berdenyut */
+        }
+
+        /* Keyframes untuk efek pulse */
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 0.9;
+                box-shadow: 0 0 10px rgba(255, 255, 255, 0.7), 0 0 20px rgba(255, 255, 255, 0.5);
+            }
+            100% {
+                transform: scale(1.05);
+                opacity: 1;
+                box-shadow: 0 0 15px rgba(255, 255, 255, 0.8), 0 0 25px rgba(255, 255, 255, 0.6);
+            }
+        }
+
+        /* 4. Style untuk Judul Game */
+        .game-title {
+            font-size: 6vw; /* Ukuran Responsif */
+            font-weight: 900;
+            text-align: center;
+            letter-spacing: 5px;
+            margin-bottom: 50px;
+            /* Efek Neon/Glow Keren - Merah dan Gold */
+            text-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000, 0 0 30px #ffd700, 0 0 40px #ffd700;
+        }
+        
+        /* 5. Kontainer Bar Loading */
+        .loading-container {
+            width: 80%;
+            max-width: 400px;
+            background-color: #333;
+            border-radius: 10px;
+            border: 2px solid #ff0000; /* Border Merah */
+            padding: 5px;
+            box-shadow: 0 0 15px #ff0000; /* Shadow Merah */
+        }
+
+        /* 6. Bar Progres (Pengisi) */
+        .progress-bar {
+            height: 25px;
+            width: 0%;
+            background-color: #ffd700; /* Warna Progres Gold */
+            border-radius: 7px;
+            transition: width 0.1s ease-out; /* Transisi agar terlihat mulus */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 7. Teks Persentase Loading */
+        #progress-text {
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: 800;
+            color: #ffffff; /* Warna Putih untuk Teks Persen */
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+        }
+
+    </style>
+</head>
+<body>
+
+    <img src="logoug1.png" alt="ULTRAGON Logo" class="game-logo">
+    <h1 class="game-title">ULTRAGON</h1>
+    
+    <div class="loading-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div id="progress-text">0%</div>
+
+    <script>
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progress-text');
+        let progress = 0;
+        const intervalTime = 50; // Waktu interval dalam milidetik (ms)
+        const increment = 1;      // Penambahan persen setiap interval
+
+        function updateProgress() {
+            progress += increment;
+            
+            if (progress > 100) {
+                progress = 100;
+            }
+
+            // Update tampilan bar dan teks
+            progressBar.style.width = progress + '%';
+            progressText.textContent = progress + '%';
+
+            if (progress < 100) {
+                // Lanjut loading
+                setTimeout(updateProgress, intervalTime);
+            } else {
+                // Loading Selesai, beri jeda sebentar sebelum redirect
+                setTimeout(() => {
+                    window.location.href = 'index99.html';
+                }, 500); // Tunggu 0.5 detik di 100%
+            }
+        }
+
+        // Mulai proses loading
+        updateProgress();
+    </script>
+
+</body>
+</html>
